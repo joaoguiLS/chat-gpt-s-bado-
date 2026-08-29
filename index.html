@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>JARVIS - SENAI GPT</title>
+
+    <style>
+
+        /* =========================
+           CORES
+        ========================= */
+
+        :root {
+            --cor: #ed1c2e;
+            --cor-hover: #d91528;
+
+            --fundo: #ffffff;
+            --texto: #242424;
+            --texto-secundario: #666666;
+            --linha: #999999;
+
+            --menu: rgba(255,255,255,0.96);
+            --sombra: rgba(0,0,0,0.20);
+        }
+
+
+        /* =========================
+           MODO NOTURNO
+        ========================= */
+
+        body.noturno {
+            --fundo: #151515;
+            --texto: #ffffff;
+            --texto-secundario: #bbbbbb;
+            --linha: #666666;
+
+            --menu: rgba(30,30,30,0.97);
+            --sombra: rgba(0,0,0,0.60);
+        }
+
+
+        /* =========================
+           RESET
+        ========================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+        }
+
+
+        body {
+            width: 100vw;
+            height: 100vh;
+
+            overflow: hidden;
+
+            font-family: Arial, Helvetica, sans-serif;
+
+            background: var(--fundo);
+
+            transition:
+                background 0.4s ease;
+        }
+
+
+        /* =========================
+           PAINEL PRINCIPAL
+        ========================= */
+
+        .jarvis {
+            position: relative;
+
+            width: 100vw;
+            height: 100vh;
+
+            min-height: 100vh;
+
+            overflow: hidden;
+
+            background: var(--fundo);
+
+            border: none;
+            outline: none;
+            box-shadow: none;
+
+            transition:
+                background 0.4s ease;
+        }
+
+
+        /* =========================
+           BARRA LATERAL
+        ========================= */
+
+        .barra {
+            position: absolute;
+
+            top: 0;
+            left: 0;
+
+            width: 40px;
+            height: 100%;
+
+            background: var(--cor);
+
+            transition:
+                background 0.3s ease;
+        }
+
+
+        /* =========================
+           CONTEÚDO
+        ========================= */
+
+        .conteudo {
+            position: relative;
+
+            width: 100%;
+            height: 100%;
+
+            padding-left: 40px;
+        }
+
+
+        /* =========================
+           ENGRENAGEM
+        ========================= */
+
+        .configuracao {
+            position: absolute;
+
+            top: 25px;
+            left: 65px;
+
+            width: 52px;
+            height: 52px;
+
+            border: none;
+            border-radius: 50%;
+
+            background: var(--cor);
+
+            color: white;
+
+            font-size: 25px;
+
+            cursor: pointer;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            z-index: 100;
+
+            transition:
+                transform 0.25s ease,
+                background 0.3s ease,
+                box-shadow 0.3s ease;
+        }
+
+
+        .configuracao:hover {
+            transform: rotate(25deg) scale(1.08);
+
+            background: var(--cor-hover);
+
+            box-shadow:
+                0 0 25px var(--cor);
+        }
+
+
+        /* =========================
+           MENU
+        ========================= */
+
+        .menu-config {
+            position: absolute;
+
+            top: 90px;
+            left: 55px;
+
+            width: 260px;
+
+            padding: 18px;
+
+            border-radius: 20px;
+
+            background: var(--menu);
+
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+
+            border: 1px solid rgba(128,128,128,0.2);
+
+            box-shadow:
+                0 20px 50px var(--sombra);
+
+            opacity: 0;
+            visibility: hidden;
+
+            transform: translateY(-12px);
+
+            transition:
+                opacity 0.2s ease,
+                transform 0.2s ease,
+                visibility 0.2s ease;
+
+            z-index: 90;
+        }
+
+
+        .menu-config.aberto {
+            opacity: 1;
+
+            visibility: visible;
+
+            transform: translateY(0);
+        }
+
+
+        /* =========================
+           TÍTULO DO MENU
+        ========================= */
+
+        .titulo-config {
+            display: flex;
+
+            align-items: center;
+            justify-content: space-between;
+
+            color: var(--texto);
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            margin-bottom: 15px;
+        }
+
+
+        .titulo-config::after {
+            content: "JARVIS";
+
+            font-size: 10px;
+
+            padding: 4px 8px;
+
+            border-radius: 20px;
+
+            background: var(--cor);
+
+            color: white;
+        }
+
+
+        /* =========================
+           BOTÃO MODO
+        ========================= */
+
+        .modo {
+            width: 100%;
+
+            padding: 12px;
+
+            border: none;
+
+            border-radius: 12px;
+
+            background: rgba(128,128,128,0.12);
+
+            color: var(--texto);
+
+            cursor: pointer;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            font-size: 14px;
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease;
+        }
+
+
+        .modo:hover {
+            background: rgba(128,128,128,0.22);
+
+            transform: translateY(-1px);
+        }
+
+
+        .modo-esquerda {
+            display: flex;
+
+            align-items: center;
+
+            gap: 9px;
+        }
+
+
+        /* =========================
+           SEPARADOR
+        ========================= */
+
+        .separador {
+            width: 100%;
+
+            height: 1px;
+
+            margin: 16px 0;
+
+            background: rgba(128,128,128,0.2);
+        }
+
+
+        /* =========================
+           TÍTULO DAS CORES
+        ========================= */
+
+        .titulo-cores {
+            color: var(--texto);
+
+            font-size: 13px;
+
+            font-weight: bold;
+
+            margin-bottom: 12px;
+        }
+
+
+        /* =========================
+           PALETA
+        ========================= */
+
+        .paleta {
+            display: grid;
+
+            grid-template-columns:
+                repeat(6, 1fr);
+
+            gap: 11px;
+        }
+
+
+        /* =========================
+           CÍRCULOS
+        ========================= */
+
+        .cor {
+            width: 29px;
+            height: 29px;
+
+            border-radius: 50%;
+
+            border: 2px solid white;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 0 0 1px rgba(0,0,0,0.15),
+                0 3px 8px rgba(0,0,0,0.12);
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                filter 0.2s ease;
+        }
+
+
+        .cor:hover {
+            transform: scale(1.2);
+
+            filter: brightness(1.1);
+
+            box-shadow:
+                0 0 0 2px white,
+                0 0 16px currentColor;
+        }
+
+
+        .cor.selecionada {
+            transform: scale(1.15);
+
+            box-shadow:
+                0 0 0 3px var(--cor),
+                0 0 0 5px white,
+                0 0 20px var(--cor);
+        }
+
+
+        /* =========================
+           ROBÔ
+        ========================= */
+
+        .robo {
+            position: absolute;
+
+            top: 90px;
+            left: 50%;
+
+            transform: translateX(-50%);
+
+            width: 140px;
+            height: 140px;
+
+            object-fit: contain;
+
+            z-index: 2;
+        }
+
+
+        /* =========================
+           TÍTULO
+        ========================= */
+
+        .titulo {
+            position: absolute;
+
+            top: 225px;
+            left: 50%;
+
+            transform: translateX(-50%);
+
+            color: var(--texto);
+
+            font-size:
+                clamp(42px, 5vw, 70px);
+
+            font-weight: 700;
+
+            letter-spacing: -3px;
+
+            white-space: nowrap;
+
+            transition:
+                color 0.4s ease;
+        }
+
+
+        /* =========================
+           ÁREA DE PERGUNTA
+        ========================= */
+
+        .pergunta-area {
+            position: absolute;
+
+            left: 13%;
+            right: 17%;
+
+            bottom: 155px;
+
+            height: 55px;
+
+            display: flex;
+
+            align-items: center;
+        }
+
+
+        #pergunta {
+            flex: 1;
+
+            height: 55px;
+
+            border: none;
+
+            border-bottom:
+                1.5px solid var(--linha);
+
+            outline: none;
+
+            background: transparent;
+
+            color: var(--texto);
+
+            font-size: 17px;
+
+            padding: 0 8px;
+
+            transition:
+                border 0.3s ease,
+                color 0.3s ease;
+        }
+
+
+        #pergunta::placeholder {
+            color: var(--texto-secundario);
+        }
+
+
+        #pergunta:focus {
+            border-bottom:
+                2px solid var(--cor);
+        }
+
+
+        /* =========================
+           BOTÃO ENVIAR
+        ========================= */
+
+        .enviar {
+            width: 54px;
+            height: 54px;
+
+            margin-left: 10px;
+
+            border: none;
+
+            border-radius: 50%;
+
+            background: var(--cor);
+
+            color: white;
+
+            font-size: 23px;
+
+            cursor: pointer;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            transition:
+                transform 0.2s ease,
+                background 0.3s ease,
+                box-shadow 0.3s ease;
+        }
+
+
+        .enviar:hover {
+            transform: scale(1.08);
+
+            background: var(--cor-hover);
+
+            box-shadow:
+                0 0 20px var(--cor);
+        }
+
+
+        /* =========================
+           LOGO SENAI
+        ========================= */
+
+        .logo {
+            position: absolute;
+
+            left: 50%;
+            bottom: 60px;
+
+            transform: translateX(-50%);
+
+            background: var(--cor);
+
+            color: white;
+
+            padding: 2px 7px;
+
+            font-size: 19px;
+
+            font-weight: 900;
+
+            font-style: italic;
+
+            letter-spacing: -1px;
+
+            transition:
+                background 0.3s ease;
+        }
+
+
+        /* =========================
+           RESPONSIVO
+        ========================= */
+
+        @media (max-width: 700px) {
+
+            .barra {
+                width: 25px;
+            }
+
+
+            .conteudo {
+                padding-left: 25px;
+            }
+
+
+            .configuracao {
+                top: 18px;
+                left: 42px;
+
+                width: 48px;
+                height: 48px;
+            }
+
+
+            .menu-config {
+                top: 78px;
+                left: 32px;
+
+                width:
+                    min(260px, calc(100vw - 50px));
+            }
+
+
+            .robo {
+                top: 95px;
+
+                width: 115px;
+                height: 115px;
+            }
+
+
+            .titulo {
+                top: 220px;
+
+                font-size: 40px;
+            }
+
+
+            .pergunta-area {
+                left: 7%;
+                right: 7%;
+
+                bottom: 145px;
+            }
+
+
+            .logo {
+                bottom: 55px;
+            }
+
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+
+    <main class="jarvis">
+
+        <!-- BARRA VERMELHA -->
+        <div class="barra"></div>
+
+
+        <section class="conteudo">
+
+
+            <!-- =====================
+                 ENGRENAGEM
+            ====================== -->
+
+            <button
+                class="configuracao"
+                id="configuracao"
+                title="Configurações">
+
+                ⚙️
+
+            </button>
+
+
+            <!-- =====================
+                 MENU DE CONFIGURAÇÃO
+            ====================== -->
+
+            <div
+                class="menu-config"
+                id="menuConfig">
+
+
+                <div class="titulo-config">
+                    Configurações
+                </div>
+
+
+                <!-- MODO CLARO / ESCURO -->
+
+                <button
+                    class="modo"
+                    id="botaoModo">
+
+                    <span class="modo-esquerda">
+
+                        <span id="iconeModo">
+                            🌙
+                        </span>
+
+                        <span id="textoModo">
+                            Modo noturno
+                        </span>
+
+                    </span>
+
+                    <span>
+                        ›
+                    </span>
+
+                </button>
+
+
+                <div class="separador"></div>
+
+
+                <!-- CORES -->
+
+                <div class="titulo-cores">
+                    Cor secundária
+                </div>
+
+
+                <div class="paleta">
+
+
+                    <button
+                        class="cor"
+                        style="background:#ed1c2e"
+                        data-cor="#ed1c2e"
+                        data-hover="#d91528"
+                        title="Vermelho">
+                    </button>
+
+
+                    <button
+                        class="cor"
+                        style="background:#1769e0"
+                        data-cor="#1769e0"
+                        data-hover="#0d52b5"
+                        title="Azul">
+                    </button>
+
+
+                    <button
+                        class="cor"
+                        style="background:#16a05d"
+                        data-cor="#16a05d"
+                        data-hover="#0c8048"
+                        title="Verde">
+                    </button>
+
+
+                    <button
+                        class="cor"
+                        style="background:#7b3fe4"
+                        data-cor="#7b3fe4"
+                        data-hover="#6127c2"
+                        title="Roxo">
+                    </button>
+
+
+                    <button
+                        class="cor"
+                        style="background:#f57c00"
+                        data-cor="#f57c00"
+                        data-hover="#d96500"
+                        title="Laranja">
+                    </button>
+
+
+                    <button
+                        class="cor"
+                        style="background:#e83e8c"
+                        data-cor="#e83e8c"
+                        data-hover="#c52d72"
+                        title="Rosa">
+                    </button>
+
+
+                    <button
+                        class="cor"
+                        style="background:#00a9c7"
+                        data-cor="#00a9c7"
+                        data-hover="#00839b"
+                        title="Ciano">
+                    </button>
+
+
+                    <button
+                        class="cor"
+                        style="background:#1e3a8a"
+                        data-cor="#1e3a8a"
+                        data-hover="#172554"
+                        title="Azul escuro">
+                    </button>
+
+
+                    <button
+                        class="cor"
+                        style="background:#10b981"
+                        data-cor="#10b981"
+                        data-hover="#059669"
+                        title="Esmeralda">
+                    </button>
+
+
+                    <button
+                        class="cor"
+                        style="background:#f2c94c"
+                        data-cor="#f2c94c"
+                        data-hover="#d4a72c"
+                        title="Amarelo">
+                    </button>
+
+
+                    <button
+                        class="cor"
+                        style="background:#6b7280"
+                        data-cor="#6b7280"
+                        data-hover="#4b5563"
+                        title="Cinza">
+                    </button>
+
+
+                    <button
+                        class="cor"
+                        style="background:#222222"
+                        data-cor="#222222"
+                        data-hover="#000000"
+                        title="Preto">
+                    </button>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================
+                 ROBÔ
+            ====================== -->
+
+            <img
+                class="robo"
+                src="senai png.png"
+                alt="Robô SENAI">
+
+
+            <!-- =====================
+                 TÍTULO
+            ====================== -->
+
+            <h1 class="titulo">
+                SENAI-GPT
+            </h1>
+
+
+            <!-- =====================
+                 CAMPO DE PERGUNTA
+            ====================== -->
+
+            <div class="pergunta-area">
+
+                <input
+                    type="text"
+                    id="pergunta"
+                    placeholder="Pergunte algo..."
+                    autocomplete="off"
+                >
+
+
+                <button
+                    class="enviar"
+                    id="enviar"
+                    title="Enviar">
+
+                    ➤
+
+                </button>
+
+            </div>
+
+
+            <!-- =====================
+                 LOGO
+            ====================== -->
+
+            <div class="logo">
+                SENAI
+            </div>
+
+
+        </section>
+
+    </main>
+
+
+    <script>
+
+        /* =========================
+           ELEMENTOS
+        ========================= */
+
+        const configuracao =
+            document.getElementById("configuracao");
+
+        const menuConfig =
+            document.getElementById("menuConfig");
+
+        const botaoModo =
+            document.getElementById("botaoModo");
+
+        const textoModo =
+            document.getElementById("textoModo");
+
+        const iconeModo =
+            document.getElementById("iconeModo");
+
+        const cores =
+            document.querySelectorAll(".cor");
+
+
+        /* =========================
+           ABRIR / FECHAR MENU
+        ========================= */
+
+        configuracao.addEventListener(
+            "click",
+            function(event) {
+
+                event.stopPropagation();
+
+                menuConfig.classList.toggle(
+                    "aberto"
+                );
+
+            }
+        );
+
+
+        menuConfig.addEventListener(
+            "click",
+            function(event) {
+
+                event.stopPropagation();
+
+            }
+        );
+
+
+        document.addEventListener(
+            "click",
+            function() {
+
+                menuConfig.classList.remove(
+                    "aberto"
+                );
+
+            }
+        );
+
+
+        /* =========================
+           MODO NOTURNO
+        ========================= */
+
+        botaoModo.addEventListener(
+            "click",
+            function() {
+
+                document.body.classList.toggle(
+                    "noturno"
+                );
+
+
+                const noturno =
+                    document.body.classList.contains(
+                        "noturno"
+                    );
+
+
+                if (noturno) {
+
+                    textoModo.textContent =
+                        "Modo claro";
+
+                    iconeModo.textContent =
+                        "☀️";
+
+                    localStorage.setItem(
+                        "jarvisModo",
+                        "noturno"
+                    );
+
+                } else {
+
+                    textoModo.textContent =
+                        "Modo noturno";
+
+                    iconeModo.textContent =
+                        "🌙";
+
+                    localStorage.setItem(
+                        "jarvisModo",
+                        "claro"
+                    );
+
+                }
+
+            }
+        );
+
+
+        /* =========================
+           RECUPERAR MODO
+        ========================= */
+
+        const modoSalvo =
+            localStorage.getItem(
+                "jarvisModo"
+            );
+
+
+        if (modoSalvo === "noturno") {
+
+            document.body.classList.add(
+                "noturno"
+            );
+
+            textoModo.textContent =
+                "Modo claro";
+
+            iconeModo.textContent =
+                "☀️";
+        }
+
+
+        /* =========================
+           ALTERAR COR
+        ========================= */
+
+        function mudarCor(
+            cor,
+            hover
+        ) {
+
+            document.documentElement.style
+                .setProperty(
+                    "--cor",
+                    cor
+                );
+
+
+            document.documentElement.style
+                .setProperty(
+                    "--cor-hover",
+                    hover
+                );
+
+
+            /* Marcar selecionada */
+
+            cores.forEach(
+                function(botao) {
+
+                    botao.classList.toggle(
+                        "selecionada",
+                        botao.dataset.cor
+                            .toLowerCase() ===
+                        cor.toLowerCase()
+                    );
+
+                }
+            );
+
+
+            /* Salvar */
+
+            localStorage.setItem(
+                "jarvisCor",
+                cor
+            );
+
+
+            localStorage.setItem(
+                "jarvisCorHover",
+                hover
+            );
+
+        }
+
+
+        /* =========================
+           CLIQUE NAS CORES
+        ========================= */
+
+        cores.forEach(
+            function(botao) {
+
+                botao.addEventListener(
+                    "click",
+                    function(event) {
+
+                        event.stopPropagation();
+
+                        mudarCor(
+                            botao.dataset.cor,
+                            botao.dataset.hover
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+
+        /* =========================
+           RECUPERAR COR
+        ========================= */
+
+        const corSalva =
+            localStorage.getItem(
+                "jarvisCor"
+            );
+
+        const hoverSalvo =
+            localStorage.getItem(
+                "jarvisCorHover"
+            );
+
+
+        if (corSalva) {
+
+            mudarCor(
+                corSalva,
+                hoverSalvo || corSalva
+            );
+
+        } else {
+
+            cores[0].classList.add(
+                "selecionada"
+            );
+
+        }
+
+
+        /* =========================
+           ENVIAR PERGUNTA
+        ========================= */
+
+        function enviarPergunta() {
+
+            const campo =
+                document.getElementById(
+                    "pergunta"
+                );
+
+
+            const pergunta =
+                campo.value.trim();
+
+
+            if (!pergunta) {
+
+                campo.focus();
+
+                return;
+
+            }
+
+
+            console.log(
+                "Pergunta:",
+                pergunta
+            );
+
+
+            /*
+                Aqui você poderá conectar
+                posteriormente uma API
+                de inteligência artificial.
+            */
+
+
+            campo.value = "";
+
+        }
+
+
+        document
+            .getElementById("enviar")
+            .addEventListener(
+                "click",
+                enviarPergunta
+            );
+
+
+        /* =========================
+           ENTER
+        ========================= */
+
+        document
+            .getElementById("pergunta")
+            .addEventListener(
+                "keydown",
+                function(event) {
+
+                    if (
+                        event.key === "Enter"
+                    ) {
+
+                        enviarPergunta();
+
+                    }
+
+                }
+            );
+
+    </script>
+
+</body>
+
+</html>
